@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import TopBar from "../components/TopBar";
 import PlaceSearch from "../components/PlaceSearch";
+import WeatherWidget from "../components/WeatherWidget";
 import fetcher from "../utils/fetcher";
 
 const flightDeals = [
@@ -244,6 +245,21 @@ const Dashboard = () => {
     search: "",
   });
   const [modalConfig, setModalConfig] = useState(null);
+  const [userCoords, setUserCoords] = useState(null);
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserCoords({
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+          });
+        },
+        () => {}
+      );
+    }
+  }, []);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -339,7 +355,9 @@ const Dashboard = () => {
     return stayOptions.filter((stay) => {
       if (
         stayFilters.location &&
-        !stay.location.toLowerCase().includes(stayFilters.location.toLowerCase())
+        !stay.location
+          .toLowerCase()
+          .includes(stayFilters.location.toLowerCase())
       ) {
         return false;
       }
@@ -529,7 +547,10 @@ const Dashboard = () => {
                     className="text-sm"
                     inputClassName="h-10"
                     onPlaceSelect={(place) =>
-                      setFlightFilters((prev) => ({ ...prev, from: place.name }))
+                      setFlightFilters((prev) => ({
+                        ...prev,
+                        from: place.name,
+                      }))
                     }
                   />
                 </div>
@@ -606,7 +627,9 @@ const Dashboard = () => {
                         ${flight.price}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {flight.stops === 0 ? "Nonstop" : `${flight.stops} stop`}
+                        {flight.stops === 0
+                          ? "Nonstop"
+                          : `${flight.stops} stop`}
                       </p>
                       <button
                         onClick={() => handleOpenModal("flight", flight)}
@@ -700,6 +723,20 @@ const Dashboard = () => {
             </div>
           </div>
         </section>
+
+        {userCoords && (
+          <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-xs uppercase text-slate-500">Weather</p>
+                <h3 className="text-xl font-semibold text-slate-900">
+                  Local conditions
+                </h3>
+              </div>
+            </div>
+            <WeatherWidget coordinates={userCoords} className="w-full" />
+          </section>
+        )}
 
         <section className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -863,7 +900,13 @@ const buildPlanDefaults = (type, item) => {
   };
 };
 
-const PlanSelectionModal = ({ config, trips, defaultTripId, onClose, onSuccess }) => {
+const PlanSelectionModal = ({
+  config,
+  trips,
+  defaultTripId,
+  onClose,
+  onSuccess,
+}) => {
   const [formState, setFormState] = useState({
     tripId: defaultTripId || trips[0]?.id || "",
     day: 1,
@@ -882,7 +925,10 @@ const PlanSelectionModal = ({ config, trips, defaultTripId, onClose, onSuccess }
     if (activeTrip) {
       setFormState((prev) => ({
         ...prev,
-        day: Math.min(prev.day, calculateTripDays(activeTrip.startDate, activeTrip.endDate)),
+        day: Math.min(
+          prev.day,
+          calculateTripDays(activeTrip.startDate, activeTrip.endDate)
+        ),
       }));
     }
   }, [activeTrip]);
@@ -945,7 +991,9 @@ const PlanSelectionModal = ({ config, trips, defaultTripId, onClose, onSuccess }
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs uppercase text-slate-500">Add to itinerary</p>
+              <p className="text-xs uppercase text-slate-500">
+                Add to itinerary
+              </p>
               <h3 className="text-xl font-semibold text-slate-900">
                 {config.defaults.title}
               </h3>
