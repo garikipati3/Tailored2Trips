@@ -1,12 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Eye, Thermometer } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import {
+  Cloud,
+  Sun,
+  CloudRain,
+  CloudSnow,
+  Wind,
+  Droplets,
+  Eye,
+  Thermometer,
+} from "lucide-react";
+import fetcher from "../utils/fetcher";
 
-const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
+const WeatherWidget = ({ placeId, coordinates, className = "" }) => {
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('current');
+  const [activeTab, setActiveTab] = useState("current");
 
   useEffect(() => {
     fetchWeatherData();
@@ -20,34 +30,27 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
       let weatherResponse, forecastResponse;
 
       if (placeId) {
-        // Fetch weather for a specific place
-        weatherResponse = await fetch(`/api/weather/place/${placeId}`, {
-          credentials: 'include'
-        });
+        weatherResponse = await fetcher(`/api/weather/place/${placeId}`);
       } else if (coordinates?.lat && coordinates?.lon) {
-        // Fetch weather by coordinates
-        weatherResponse = await fetch(
-          `/api/weather/current?lat=${coordinates.lat}&lon=${coordinates.lon}`,
-          { credentials: 'include' }
+        weatherResponse = await fetcher(
+          `/api/weather/current?lat=${coordinates.lat}&lon=${coordinates.lon}`
         );
-        
-        forecastResponse = await fetch(
-          `/api/weather/forecast?lat=${coordinates.lat}&lon=${coordinates.lon}&days=5`,
-          { credentials: 'include' }
+        forecastResponse = await fetcher(
+          `/api/weather/forecast?lat=${coordinates.lat}&lon=${coordinates.lon}&days=5`
         );
       } else {
-        throw new Error('Either placeId or coordinates are required');
+        throw new Error("Either placeId or coordinates are required");
       }
 
-      if (!weatherResponse.ok) {
-        throw new Error('Failed to fetch weather data');
+      if (!weatherResponse.success) {
+        throw new Error("Failed to fetch weather data");
       }
 
-      const weatherData = await weatherResponse.json();
+      const weatherData = weatherResponse;
       setWeather(weatherData.data);
 
       if (forecastResponse) {
-        const forecastData = await forecastResponse.json();
+        const forecastData = forecastResponse;
         setForecast(forecastData.data);
       }
     } catch (err) {
@@ -58,17 +61,17 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
   };
 
   const getWeatherIcon = (condition, size = 24) => {
-    const iconProps = { size, className: 'text-blue-500' };
-    
+    const iconProps = { size, className: "text-blue-500" };
+
     switch (condition?.toLowerCase()) {
-      case 'clear':
+      case "clear":
         return <Sun {...iconProps} className="text-yellow-500" />;
-      case 'clouds':
+      case "clouds":
         return <Cloud {...iconProps} />;
-      case 'rain':
-      case 'drizzle':
+      case "rain":
+      case "drizzle":
         return <CloudRain {...iconProps} />;
-      case 'snow':
+      case "snow":
         return <CloudSnow {...iconProps} />;
       default:
         return <Cloud {...iconProps} />;
@@ -76,10 +79,10 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
     });
   };
 
@@ -115,7 +118,9 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
   }
 
   return (
-    <div className={`bg-white rounded-lg shadow-md overflow-hidden ${className}`}>
+    <div
+      className={`bg-white rounded-lg shadow-md overflow-hidden ${className}`}
+    >
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4">
         <div className="flex items-center justify-between">
@@ -126,9 +131,13 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
           <div className="text-right">
             <div className="flex items-center space-x-2">
               {getWeatherIcon(weather.current.condition, 32)}
-              <span className="text-2xl font-bold">{weather.current.temperature}°C</span>
+              <span className="text-2xl font-bold">
+                {weather.current.temperature}°C
+              </span>
             </div>
-            <p className="text-blue-100 text-sm capitalize">{weather.current.description}</p>
+            <p className="text-blue-100 text-sm capitalize">
+              {weather.current.description}
+            </p>
           </div>
         </div>
       </div>
@@ -137,21 +146,21 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
       {forecast && (
         <div className="flex border-b">
           <button
-            onClick={() => setActiveTab('current')}
+            onClick={() => setActiveTab("current")}
             className={`flex-1 py-2 px-4 text-sm font-medium ${
-              activeTab === 'current'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500 hover:text-gray-700'
+              activeTab === "current"
+                ? "border-b-2 border-blue-500 text-blue-600"
+                : "text-gray-500 hover:text-gray-700"
             }`}
           >
             Current
           </button>
           <button
-            onClick={() => setActiveTab('forecast')}
+            onClick={() => setActiveTab("forecast")}
             className={`flex-1 py-2 px-4 text-sm font-medium ${
-              activeTab === 'forecast'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500 hover:text-gray-700'
+              activeTab === "forecast"
+                ? "border-b-2 border-blue-500 text-blue-600"
+                : "text-gray-500 hover:text-gray-700"
             }`}
           >
             5-Day Forecast
@@ -161,7 +170,7 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
 
       {/* Content */}
       <div className="p-4">
-        {activeTab === 'current' && (
+        {activeTab === "current" && (
           <div className="space-y-4">
             {/* Feels Like */}
             <div className="flex items-center justify-between">
@@ -175,7 +184,9 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
                 <Droplets size={16} className="text-blue-500" />
                 <div>
                   <p className="text-xs text-gray-500">Humidity</p>
-                  <p className="text-sm font-medium">{weather.current.humidity}%</p>
+                  <p className="text-sm font-medium">
+                    {weather.current.humidity}%
+                  </p>
                 </div>
               </div>
 
@@ -183,7 +194,9 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
                 <Wind size={16} className="text-gray-500" />
                 <div>
                   <p className="text-xs text-gray-500">Wind</p>
-                  <p className="text-sm font-medium">{weather.current.windSpeed} m/s</p>
+                  <p className="text-sm font-medium">
+                    {weather.current.windSpeed} m/s
+                  </p>
                 </div>
               </div>
 
@@ -191,7 +204,9 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
                 <Eye size={16} className="text-gray-500" />
                 <div>
                   <p className="text-xs text-gray-500">Visibility</p>
-                  <p className="text-sm font-medium">{weather.current.visibility} km</p>
+                  <p className="text-sm font-medium">
+                    {weather.current.visibility} km
+                  </p>
                 </div>
               </div>
 
@@ -199,22 +214,31 @@ const WeatherWidget = ({ placeId, coordinates, className = '' }) => {
                 <Thermometer size={16} className="text-gray-500" />
                 <div>
                   <p className="text-xs text-gray-500">Pressure</p>
-                  <p className="text-sm font-medium">{weather.current.pressure} hPa</p>
+                  <p className="text-sm font-medium">
+                    {weather.current.pressure} hPa
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {activeTab === 'forecast' && forecast && (
+        {activeTab === "forecast" && forecast && (
           <div className="space-y-3">
             {forecast.forecast.map((day, index) => (
-              <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+              <div
+                key={index}
+                className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0"
+              >
                 <div className="flex items-center space-x-3">
                   {getWeatherIcon(day.condition.main, 20)}
                   <div>
-                    <p className="text-sm font-medium">{formatDate(day.date)}</p>
-                    <p className="text-xs text-gray-500 capitalize">{day.condition.description}</p>
+                    <p className="text-sm font-medium">
+                      {formatDate(day.date)}
+                    </p>
+                    <p className="text-xs text-gray-500 capitalize">
+                      {day.condition.description}
+                    </p>
                   </div>
                 </div>
                 <div className="text-right">

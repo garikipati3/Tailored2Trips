@@ -219,7 +219,7 @@ const PlaceDetails = ({ placeId, onClose, onAddToItinerary }) => {
           {/* Weather */}
           <div className="mb-6">
             <h3 className="text-lg font-medium text-gray-900 mb-3">Weather</h3>
-            <WeatherWidget placeId={placeId} className="w-full" />
+            <WeatherWidget coordinates={{ lat: place.geometry.location.lat, lon: place.geometry.location.lng }} className="w-full" />
           </div>
 
           {/* Reviews */}
