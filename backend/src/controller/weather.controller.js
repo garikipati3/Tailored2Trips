@@ -183,8 +183,8 @@ const getPlaceWeather = async (req, res) => {
       select: {
         id: true,
         name: true,
-        latitude: true,
-        longitude: true
+        lat: true,
+        lng: true
       }
     });
 
@@ -195,12 +195,16 @@ const getPlaceWeather = async (req, res) => {
       });
     }
 
-    if (!place.latitude || !place.longitude) {
+    if (!place.lat || !place.lng) {
       return res.status(400).json({
         success: false,
-        message: 'Place coordinates not available'
+        message: 'Place does not have coordinates'
       });
     }
+
+    // Reuse the logic from getCurrentWeather but with place coordinates
+    const lat = place.lat;
+    const lon = place.lng;
 
     // Check if we have a recent weather snapshot
     const recentSnapshot = await prisma.weatherSnapshot.findFirst({
