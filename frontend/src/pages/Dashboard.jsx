@@ -597,47 +597,53 @@ const Dashboard = () => {
               {filteredFlights.map((flight) => (
                 <div
                   key={flight.id}
-                  className="border border-slate-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-sm transition"
+                  className="group border border-slate-100 rounded-xl p-4 hover:border-blue-200 hover:shadow-sm transition"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-slate-500">
-                        {flight.airline} · {flight.cabin}
-                      </p>
-                      <p className="text-lg font-semibold text-slate-900">
-                        {flight.from} → {flight.to}
-                      </p>
-                      <p className="text-sm text-slate-500">
-                        {flight.departTime} — {flight.arriveTime} ·{" "}
-                        {flight.duration}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-                        {flight.perks.map((perk) => (
-                          <span
-                            key={perk}
-                            className="px-2 py-1 rounded-full bg-slate-100"
-                          >
-                            {perk}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-semibold text-slate-900">
-                        ${flight.price}
+                      <p className="text-sm font-medium text-slate-900">
+                        {flight.airline}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {flight.stops === 0
-                          ? "Nonstop"
-                          : `${flight.stops} stop`}
+                        {flight.fromCity} → {flight.toCity}
                       </p>
-                      <button
-                        onClick={() => handleOpenModal("flight", flight)}
-                        className="mt-3 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
-                      >
-                        Add flight
-                      </button>
                     </div>
+                    <div className="text-right">
+                      <p className="text-lg font-semibold text-slate-900">
+                        ${flight.price}
+                      </p>
+                      <p className="text-xs text-slate-500">{flight.cabin}</p>
+                    </div>
+                  </div>
+
+                  {/* Weather Preview */}
+                  <div className="mt-3 pt-3 border-t border-slate-50">
+                    <WeatherWidget
+                      coordinates={{
+                        lat: flight.place.lat,
+                        lon: flight.place.lng,
+                      }}
+                      className="text-xs"
+                    />
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <div className="flex gap-2">
+                      {flight.perks.map((perk) => (
+                        <span
+                          key={perk}
+                          className="px-2 py-1 rounded-md bg-slate-50 text-xs text-slate-500"
+                        >
+                          {perk}
+                        </span>
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => handleOpenModal("flight", flight)}
+                      className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-xs font-medium group-hover:bg-blue-600 group-hover:text-white transition"
+                    >
+                      Select
+                    </button>
                   </div>
                 </div>
               ))}
